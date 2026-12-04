@@ -34,6 +34,9 @@ El trabajo consistió en desmantelar las simulaciones ficticias previas (antiguo
      - **Regla de exclusión mutua**: No encender VM 100 (`PopOs`) y VM 106 simultáneamente si ambas reclaman la misma GPU física.
   4. **LXC 200 (`coolify`)**:
      - Contenedor Coolify PaaS (`:8000`) con motor Traefik interno, n8n (`:5678`), PostgreSQL y Redis.
+  5. **Configuración y Fix GPU Passthrough VM 100 (`PopOs`)**:
+     - **Problema detectado**: Al arrancar la VM con salida a monitor físico directo, no daba video. Causa: al ser la GTX 1650 Super la única GPU, la BIOS del host sombreada la ROM física (`vfio-pci: Invalid PCI ROM header signature: expecting 0xaa55, got 0xffff`) y QEMU no mapeaba el Expansion ROM BAR6 para OVMF.
+     - **Solución implementada**: Se extrajo la VBIOS limpia de 128 KB (131.072 bytes) desde el offset `0x28600` del dump en `/usr/share/kvm/gtx1650s_clean.rom`, eliminando 165.376 bytes de cabecera propietaria (`NVGI`). Se configuró `hostpci0: 0000:01:00,pcie=1,x-vga=1,romfile=gtx1650s_clean.rom` en `/etc/pve/qemu-server/100.conf`. Señal física hacia monitor y periféricos restablecida al 100%.
 
 ---
 
